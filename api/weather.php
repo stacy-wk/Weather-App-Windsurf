@@ -68,7 +68,17 @@ foreach ($envPaths as $path) {
 }
 
 // OpenWeatherMap API configuration
-define('API_KEY', $_ENV['OPENWEATHER_API_KEY'] ?? 'bf744cad96054738bc73e9878b52bdca');
+$envApiKey = $_ENV['OPENWEATHER_API_KEY'] ?? getenv('OPENWEATHER_API_KEY');
+
+if (empty($envApiKey)) {
+    http_response_code(500);
+    echo json_encode([
+        'error' => 'Server configuration error: OPENWEATHER_API_KEY is not set in the environment/.env file.'
+    ]);
+    exit;
+}
+
+define('API_KEY', $envApiKey);
 define('BASE_URL', $_ENV['OPENWEATHER_BASE_URL'] ?? 'https://api.openweathermap.org/data/2.5');
 define('CACHE_DURATION', intval($_ENV['CACHE_DURATION'] ?? 300));
 
@@ -263,10 +273,12 @@ try {
         case 'debug':
             $response = [
                 'env_loaded' => $envLoaded,
-                'api_key_source' => (API_KEY === 'bf744cad96054738bc73e9878b52bdca') ? 'fallback' : 'env_file',
+                'api_key_source' => $envLoaded ? 'env_file' : 'environment',
+                'api_key_length' => strlen(API_KEY),
+                'api_key_first_8' => substr(API_KEY, 0, 8),
                 'cache_duration' => CACHE_DURATION,
                 'base_url' => BASE_URL,
-                'env_paths_checked' => $envPaths
+                'env_api_key' => $_ENV['OPENWEATHER_API_KEY'] ?? 'not_found'
             ];
             break;
             
