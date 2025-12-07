@@ -2,7 +2,7 @@
 
 class WeatherApp {
     constructor() {
-        this.apiEndpoint = 'api/weather.php';
+        this.apiEndpoint = 'https://weather-app-windsurf-1.onrender.com/weather.php'; // Replaced with live backend url
         this.currentCity = null;
         this.weatherData = null;
         this.favorites = this.loadFavorites();
@@ -109,6 +109,9 @@ class WeatherApp {
         try {
             this.showSearchLoading();
             const response = await fetch(`${this.apiEndpoint}?action=search&query=${encodeURIComponent(query)}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`); // Error handling for HTTP
+            }
             const data = await response.json();
             
             if (data.suggestions && data.suggestions.length > 0) {
@@ -223,6 +226,9 @@ class WeatherApp {
         
         try {
             const response = await fetch(`${this.apiEndpoint}?action=complete&city=${encodeURIComponent(city)}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`); // Error handling for HTTP
+            }
             const data = await response.json();
             
             if (data.error) {
@@ -653,6 +659,9 @@ class WeatherApp {
                 async (position) => {
                     try {
                         const response = await fetch(`${this.apiEndpoint}?action=coords&lat=${position.coords.latitude}&lon=${position.coords.longitude}`);
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`); // Error handling for HTTP
+                        }
                         const data = await response.json();
                         
                         if (!data.error) {
